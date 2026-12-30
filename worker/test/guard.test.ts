@@ -33,6 +33,9 @@ describe('shouldRefuseBeforeInference', () => {
     expect(shouldRefuseBeforeInference('Does Falah write code?')).toBe(false)
     expect(shouldRefuseBeforeInference("What is Falah's Instagram?")).toBe(false)
     expect(shouldRefuseBeforeInference('What programming languages does Falah use?')).toBe(false)
+    expect(shouldRefuseBeforeInference('list of his project')).toBe(false)
+    expect(shouldRefuseBeforeInference('give me a list of his projects')).toBe(false)
+    expect(shouldRefuseBeforeInference('show me his programming projects')).toBe(false)
   })
 })
 
@@ -40,6 +43,16 @@ describe('sanitizePortfolioReply', () => {
   it('allows specific portfolio answers with technical terms, links, and emails from context', () => {
     const reply =
       "Falah's projects include lexciese.github.io, mobil-mobilan, bmkg-earthquake-alert-esp32, and welding-arm-aubo-i3. He uses C++, Python, and JavaScript with ROS2. His Instagram is @ikaz_zk (https://www.instagram.com/ikaz_zk/) and his email is falahnzk@gmail.com."
+
+    const result = sanitizePortfolioReply(reply, contextChunks)
+
+    expect(result.blocked).toBe(false)
+    expect(result.reply).toBe(reply)
+  })
+
+  it('allows project descriptions that mention scripts, semicolons, or programming tools', () => {
+    const reply =
+      "Falah's projects include mobil-mobilan, a Python script for vehicle simulation; bmkg-earthquake-alert-esp32, an ESP32 integration; welding-arm-aubo-i3, a Python implementation; and Alfarobi Workspace Docker. He also uses C++, Python, JavaScript, and ROS2."
 
     const result = sanitizePortfolioReply(reply, contextChunks)
 

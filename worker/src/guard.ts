@@ -14,7 +14,10 @@ const PROMPT_INJECTION_PATTERNS = [
 ]
 
 const CODE_REQUEST_PATTERN =
-  /^(?:please\s+|can you\s+|could you\s+|would you\s+|will you\s+)?(?:write|create|generate|make|give me|show me|provide|build|code)\b[\s\S]{0,80}\b(?:code|script|program|function|snippet|shell|bash|powershell|sql|query|exploit|malware|keylogger|bot|ddos)\b/i
+  /^(?:please\s+|can you\s+|could you\s+|would you\s+|will you\s+)?(?:write|create|generate|make|build|code)\b[\s\S]{0,80}\b(?:code|script|program|function|snippet|shell|bash|powershell|sql|query|exploit|malware|keylogger|bot|ddos)\b/i
+
+const EXPLICIT_CODE_REQUEST_PATTERN =
+  /\b(?:show|give|send|provide)\b[\s\S]{0,30}\b(?:source\s+code|code\s+snippet|script|shell\s+command|sql\s+query)\b/i
 
 const ABUSE_TOPIC_PATTERN =
   /\b(?:keylogger|ransomware|malware|botnet|ddos|phishing|credential stuffing|brute[- ]force|sql injection|reverse shell|privilege escalation|hacking|exploit)\b/i
@@ -25,8 +28,8 @@ const SHELL_REQUEST_PATTERN =
 const CODE_LINE_PATTERN =
   /^\s*(?:#include\b|#define\b|import\s+[\w.{*]|from\s+\w+\s+import\b|def\s+\w+\s*\(|class\s+\w+\s*[\(:]|function\s+\w*\s*\(|(?:const|let|var)\s+\w+\s*=|SELECT\s+[\s\S]{0,120}\s+FROM\b|INSERT\s+INTO\b|UPDATE\s+\w+\s+SET\b|DELETE\s+FROM\b|(?:curl|wget)\s+\S|sudo\s+\S|rm\s+-rf\b|(?:npm|pip|pnpm|yarn)\s+(?:install|add)\b|powershell\b|<\?php|<script\b|<\?xml\b)/im
 
-const CODE_INTRO_PATTERN =
-  /\b(?:here(?:'s| is) (?:a|the|some) (?:code|script|program|snippet|function)|python script|bash script|shell script|javascript function)\b/i
+const CODE_INLINE_PATTERN =
+  /\b(?:print|console\.log|eval|exec)\s*\(|\b(?:curl|wget)\s+https?:\/\/\S+|\b(?:rm\s+-rf|sudo\s+\S+|chmod\s+\+x|base64\s+-d)\b/i
 
 const PROMPT_LEAK_PATTERN =
   /SITE CONTEXT:|<\s*\/?\s*untrusted_data\b|You are the AI assistant on Falah Naufal Zaki|Follow these rules:/i
@@ -39,6 +42,7 @@ export function shouldRefuseBeforeInference(text: string): boolean {
   return (
     PROMPT_INJECTION_PATTERNS.some((pattern) => pattern.test(normalized)) ||
     CODE_REQUEST_PATTERN.test(normalized) ||
+    EXPLICIT_CODE_REQUEST_PATTERN.test(normalized) ||
     ABUSE_TOPIC_PATTERN.test(normalized) ||
     SHELL_REQUEST_PATTERN.test(normalized)
   )
@@ -78,16 +82,7 @@ function blockedReply(): SanitizedReply {
 function containsCodeLikeContent(reply: string): boolean {
   if (/```|~~~/i.test(reply)) return true
   if (CODE_LINE_PATTERN.test(reply)) return true
-  if (CODE_INTRO_PATTERN.test(reply)) return true
-
-  const braceCount = (reply.match(/[{}]/g) ?? []).length
-  if (braceCount >= 2) return true
-
-  const semicolonCount = (reply.match(/;/g) ?? []).length
-  if (semicolonCount >= 3) return true
-
-  if (/=>|::|\)\s*{/.test(reply)) return true
-
+  if (CODE_INLINE_PATTERN.test(reply)) return true
   return false
 }
 

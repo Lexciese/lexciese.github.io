@@ -312,6 +312,26 @@ describe('handleRequest', () => {
     expect(calls.model).toBe(0)
   })
 
+  it('does not false-positive on project-list questions or script descriptions', async () => {
+    const { deps, calls } = makeDeps()
+    deps.generateReply = async () => {
+      calls.model += 1
+      return "Falah's projects include mobil-mobilan (a Python script for vehicle simulation), bmkg-earthquake-alert-esp32, welding-arm-aubo-i3, and Alfarobi Workspace Docker."
+    }
+
+    const response = await handleRequest(
+      chatRequest({ messages: [{ role: 'user', content: 'list of his project' }] }),
+      makeEnv(),
+      deps
+    )
+    const body = await readJson(response)
+
+    expect(response.status).toBe(200)
+    expect(body.reply).toContain('mobil-mobilan')
+    expect(body.reply).not.toBe(SAFE_REFUSAL)
+    expect(calls.model).toBe(1)
+  })
+
   it('blocks code-bearing and fabricated-contact model replies', async () => {
     const replies = [
       "Here is a Python script:\n```python\nprint('hello')\n```",
