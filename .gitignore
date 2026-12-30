@@ -70,6 +70,12 @@ node_modules/
 # environment variables
 .env
 .env.production
+!.env.example
+.dev.vars
+
+# Cloudflare Wrangler local state
+.wrangler/
+worker/.wrangler/
 
 # others
 .DS_Store

@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lexciese-chat",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    // Small instruct model served by Workers AI. Change this to another
+    // Workers AI text-generation model ID if you want to compare quality/cost.
+    "AI_MODEL": "@cf/meta/llama-3.2-3b-instruct",
+    // First URL is the primary source; later URLs are fallbacks.
+    "KNOWLEDGE_URLS": "https://lexciese.github.io/chat-knowledge.json,https://falahnaufalzaki.web.app/chat-knowledge.json",
+    // Exact origins allowed to call POST /api/chat.
+    "ALLOWED_ORIGINS": "https://lexciese.github.io,https://falahnaufalzaki.web.app,https://falahnaufalzaki.firebaseapp.com,http://localhost:4321,http://127.0.0.1:4321",
+    // Optional comma-separated regular expressions, e.g. for Firebase preview
+    // channels: ^https://blog-2974b--[a-z0-9-]+\\.web\\.app$
+    "ALLOWED_ORIGIN_PATTERNS": ""
+  },
+  "ratelimits": [
+    {
+      "name": "CHAT_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        // Best-effort, per Cloudflare location, per visitor IP.
+        "limit": 8,
+        "period": 60
+      }
+    }
+  ]
+}

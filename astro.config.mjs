@@ -12,6 +12,7 @@ import UnoCSS from 'unocss/astro'
 // import { visualizer } from 'rollup-plugin-visualizer'
 
 // Local integrations
+import { chatKnowledge } from './src/integrations/chat-knowledge.ts'
 import { outputCopier } from './src/plugins/output-copier.ts'
 // Local rehype & remark plugins
 import rehypeAutolinkHeadings from './src/plugins/rehype-auto-link-headings.ts'
@@ -59,6 +60,9 @@ export default defineConfig({
     //   SVG: false,
     //   Exclude: ['index.*.js']
     // }),
+
+    // Build the public retrieval index consumed by the chatbot Worker
+    chatKnowledge(),
 
     // Temporary fix vercel adapter
     // static build method is not needed
