@@ -80,5 +80,8 @@ When the Worker starts or handles its first request, it fetches `chat-knowledge.
 - Message contents are not logged. Logs only contain generic upstream error messages.
 - No credentials are exposed to the browser; Workers AI is called through the server-side binding.
 - Requests are checked for an allowed `Origin`, JSON content type, bounded body size, valid roles, and bounded message/history lengths.
-- Responses use `Cache-Control: no-store` and generic error messages; prompts treat visitor messages and retrieved site content as untrusted data.
+- Responses use `Cache-Control: no-store` and generic error messages.
+- Site context and visitor history are wrapped in per-request nonce-tagged fences and treated as untrusted reference data.
+- Obvious code-generation, shell, abuse, and prompt-injection requests are refused before inference; replies are also checked to block code output, prompt leakage, and email/URL values not present in the retrieved site context.
+- Retrieval boosts chunks whose section heading matches the query, so dedicated pages such as the project list are included in context.
 - The site's `chat-knowledge.json` is generated automatically during `astro build` by `src/integrations/chat-knowledge.ts` from the rendered HTML.

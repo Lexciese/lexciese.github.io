@@ -47,7 +47,7 @@ The homepage includes an optional floating chat widget backed by a Cloudflare Wo
 ### How it works
 
 - During `astro build`, `src/integrations/chat-knowledge.ts` extracts the `<main>` content of the built pages and writes `dist/chat-knowledge.json`. Both GitHub Pages and Firebase Hosting publish this file.
-- The Worker in [`worker/`](./worker) loads that index (GitHub Pages first, Firebase Hosting as fallback), retrieves relevant chunks with a small in-Worker BM25 search, and asks a Workers AI model (`@cf/zai-org/glm-4.7-flash` by default) to answer from the supplied context.
+- The Worker in [`worker/`](./worker) loads that index (GitHub Pages first, Firebase Hosting as fallback), retrieves relevant chunks with a small in-Worker BM25 search plus section-heading boosts, and asks a Workers AI model (`@cf/zai-org/glm-4.7-flash` by default) to answer from the supplied context.
 - The browser sends recent conversation history with each request; the Worker does not store conversation state or log message contents.
 - The widget is vanilla TypeScript/CSS in `src/components/chat/ChatWidget.astro`, mounted only in `src/pages/index.astro`.
 
@@ -82,7 +82,7 @@ If the variable is unset or empty, the homepage builds normally without the chat
 
 Worker settings are in `worker/wrangler.jsonc`. The default CORS allowlist permits exactly `https://lexciese.github.io`, `https://falahnaufalzaki.web.app`, `https://falahnaufalzaki.firebaseapp.com`, and the local Astro dev origins (`http://localhost:4321`, `http://127.0.0.1:4321`). Firebase preview-channel origins are denied unless explicitly added through `ALLOWED_ORIGIN_PATTERNS`.
 
-The Worker validates origins, JSON requests, message roles and lengths, applies a per-IP approximate rate limit through `CHAT_RATE_LIMITER`, returns `Cache-Control: no-store`, and keeps API credentials server-side. No analytics or conversation persistence is added.
+The Worker validates origins, JSON requests, message roles and lengths, applies a per-IP approximate rate limit through `CHAT_RATE_LIMITER`, returns `Cache-Control: no-store`, and keeps API credentials server-side. No analytics or conversation persistence is added. Site context and visitor messages are wrapped in per-request nonce-tagged fences, obvious code/prompt-injection requests are refused before inference, and model replies are checked to block code output, prompt leakage, and invented contact details.
 
 Knowledge updates propagate after the next site deploy, typically within about 10 minutes because the Worker caches the index at the edge and in the isolate.
 

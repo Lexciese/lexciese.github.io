@@ -1,3 +1,4 @@
+import { NO_CONTEXT_REFUSAL, SAFE_REFUSAL, sanitizePortfolioReply, shouldRefuseBeforeInference } from './guard'
 import { getKnowledge } from './knowledge'
 import { generateReply as defaultGenerateReply } from './model'
 import { buildPromptMessages, greetingReply, isGreeting } from './prompt'
@@ -13,7 +14,7 @@ import { MAX_BODY_BYTES, validateChatRequest } from './validation'
 
 const CHAT_PATH = '/api/chat'
 const HEALTH_PATH = '/health'
-const RETRIEVAL_LIMIT = 6
+const RETRIEVAL_LIMIT = 8
 
 export interface ChatDependencies {
   getKnowledge?: FetchKnowledge
@@ -123,6 +124,10 @@ export async function handleRequest(
     )
   }
 
+  if (shouldRefuseBeforeInference(latestMessage)) {
+    return jsonResponse<ChatResponse>({ reply: SAFE_REFUSAL, sources: [] }, 200, cors)
+  }
+
   let retrieval: RetrievalResult
   try {
     const knowledge = await (deps.getKnowledge ?? getKnowledge)(env)
@@ -133,6 +138,10 @@ export async function handleRequest(
   } catch (error) {
     console.error('Chat knowledge unavailable:', error instanceof Error ? error.message : error)
     return errorResponse(503, 'chat_unavailable', 'The assistant is unavailable right now.', cors)
+  }
+
+  if (!retrieval.hasMatch) {
+    return jsonResponse<ChatResponse>({ reply: NO_CONTEXT_REFUSAL, sources: [] }, 200, cors)
   }
 
   let reply: string
@@ -148,7 +157,15 @@ export async function handleRequest(
     return errorResponse(503, 'chat_unavailable', "The assistant couldn't answer right now. Please try again shortly.", cors)
   }
 
-  return jsonResponse<ChatResponse>({ reply, sources: retrieval.sources }, 200, cors)
+  const sanitized = sanitizePortfolioReply(reply, retrieval.chunks)
+  return jsonResponse<ChatResponse>(
+    {
+      reply: sanitized.reply,
+      sources: sanitized.blocked ? [] : retrieval.sources
+    },
+    200,
+    cors
+  )
 }
 
 function normalizeOrigin(value: string | null): string | null {

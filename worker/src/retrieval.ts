@@ -1,12 +1,13 @@
 import type { KnowledgeChunk, Source } from './types'
 
-export const DEFAULT_RETRIEVAL_LIMIT = 6
+export const DEFAULT_RETRIEVAL_LIMIT = 8
 export const MAX_PRIORITY_CHUNKS = 2
 export const MAX_SOURCES = 4
 
-const MAX_CHUNKS_PER_PATH = 2
+const MAX_CHUNKS_PER_PATH = 3
 const BM25_K1 = 1.5
 const BM25_B = 0.75
+const SECTION_MATCH_BOOST = 3
 
 // Small bilingual query expansion list for common Indonesian question words.
 // Site content is in English, so this keeps Indonesian questions retrievable.
@@ -61,7 +62,11 @@ const QUERY_ALIASES: Record<string, string[]> = {
   writing: ['blog', 'post'],
   built: ['project', 'built'],
   make: ['built', 'project'],
-  made: ['built', 'project']
+  made: ['built', 'project'],
+  ig: ['instagram'],
+  insta: ['instagram'],
+  latest: ['recent', 'new'],
+  newest: ['recent', 'new']
 }
 
 const STOP_WORDS = new Set([
@@ -89,6 +94,7 @@ const STOP_WORDS = new Set([
 interface PreparedChunk {
   chunk: KnowledgeChunk
   termFrequency: Map<string, number>
+  sectionTerms: Set<string>
   length: number
 }
 
@@ -100,6 +106,7 @@ interface RankedChunk {
 export interface RetrievalResult {
   chunks: KnowledgeChunk[]
   sources: Source[]
+  hasMatch: boolean
 }
 
 /**
@@ -162,16 +169,19 @@ function prepareChunk(chunk: KnowledgeChunk): PreparedChunk {
 
   add(contentTokens(chunk.text), 1)
   add(contentTokens(`${chunk.title} ${chunk.section ?? ''}`), 2)
+  const sectionTerms = new Set(contentTokens(chunk.section ?? ''))
 
   let length = 0
   for (const frequency of termFrequency.values()) length += frequency
 
-  return { chunk, termFrequency, length }
+  return { chunk, termFrequency, sectionTerms, length }
 }
 
 /**
  * Selects a compact, diverse context for the model: up to two always-included
- * profile chunks plus the highest-scoring BM25 matches for the visitor's question.
+ * profile chunks plus the highest-scoring BM25 matches for the visitor's
+ * question. Section-heading matches get an extra boost so dedicated pages such
+ * as the project list outrank passing mentions elsewhere.
  */
 export function retrieveContext(
   chunks: KnowledgeChunk[],
@@ -179,7 +189,7 @@ export function retrieveContext(
   limit = DEFAULT_RETRIEVAL_LIMIT
 ): RetrievalResult {
   const safeLimit = Math.max(1, Math.min(limit, 12))
-  if (!chunks.length) return { chunks: [], sources: [] }
+  if (!chunks.length) return { chunks: [], sources: [], hasMatch: false }
 
   const prepared = chunks.map(prepareChunk)
   const queryTerms = expandQuery(query)
@@ -209,6 +219,10 @@ export function retrieveContext(
       const denominator =
         frequency + BM25_K1 * (1 - BM25_B + (BM25_B * item.length) / averageLength)
       score += idf * ((frequency * (BM25_K1 + 1)) / denominator)
+    }
+
+    for (const term of queryTerms) {
+      if (item.sectionTerms.has(term)) score += SECTION_MATCH_BOOST
     }
 
     if (score > 0) ranked.push({ chunk: item.chunk, score })
@@ -241,7 +255,8 @@ export function retrieveContext(
 
   return {
     chunks: selected,
-    sources: sourcesFromChunks(selected)
+    sources: sourcesFromChunks(selected),
+    hasMatch: queryTerms.length === 0 || ranked.length > 0
   }
 }
 

@@ -105,22 +105,24 @@ const headings = [
   </p>
   <Button title='Find me in' class='w-fit self-end' href='/links' style='ahead' />
   <p/>
-  <Substats
-    stats={[
-      {
-        platform: 'GitHub',
-        icon: 'github',
-        link: 'https://github.com/Lexciese',
-        text: 'followers',
-        api: 'github/Lexciese'
-      },
-      {
-        platform: 'Instagram',
-        icon: 'instagram',
-        text: 'followers'
-      }
-    ]}
-  />
+  <div data-chat-ignore>
+    <Substats
+      stats={[
+        {
+          platform: 'GitHub',
+          icon: 'github',
+          link: 'https://github.com/Lexciese',
+          text: 'followers',
+          api: 'github/Lexciese'
+        },
+        {
+          platform: 'Instagram',
+          icon: 'instagram',
+          text: 'followers'
+        }
+      ]}
+    />
+  </div>
 
   {/* about-website */}
   <h2 id='about-website'>About Website</h2>

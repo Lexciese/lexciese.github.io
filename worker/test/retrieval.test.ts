@@ -34,6 +34,15 @@ describe('retrieveContext', () => {
     expect(result.chunks[0].priority).toBe(true)
     expect(result.sources.map((source) => source.path)).toContain('/projects')
     expect(result.sources.length).toBeLessThanOrEqual(4)
+    expect(result.hasMatch).toBe(true)
+  })
+
+  it('boosts a section heading match so the project list chunk ranks first', () => {
+    const result = retrieveContext(chunks, 'List Falah\'s latest projects')
+    const nonPriorityIds = result.chunks.filter((chunk) => !chunk.priority).map((chunk) => chunk.id)
+
+    expect(nonPriorityIds[0]).toBe('projects-2')
+    expect(result.hasMatch).toBe(true)
   })
 
   it('returns contact details for contact questions', () => {
@@ -61,10 +70,16 @@ describe('retrieveContext', () => {
   })
 
   it('handles empty input and returns only always-included chunks when nothing matches', () => {
-    expect(retrieveContext([], 'anything')).toEqual({ chunks: [], sources: [] })
+    expect(retrieveContext([], 'anything')).toEqual({ chunks: [], sources: [], hasMatch: false })
 
     const result = retrieveContext(chunks, 'zzzz qqqq')
     expect(result.chunks.map((chunk) => chunk.id)).toEqual(['home-2', 'about-1'])
+    expect(result.hasMatch).toBe(false)
+  })
+
+  it('allows broad profile questions with no content terms after stop-word removal', () => {
+    const result = retrieveContext(chunks, 'Tell me about yourself')
+    expect(result.hasMatch).toBe(true)
   })
 
   it('limits context size', () => {

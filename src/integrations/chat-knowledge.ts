@@ -248,18 +248,17 @@ function extractBlocks(root: Element, pageTitle: string, origin: string): TextBl
     if (tag === 'A') {
       const href = element.getAttribute('href')
       const linkUrl = resolvePublicLink(href, origin)
-      const before = buffer.length
-      element.childNodes.forEach(walk)
+      let linkText = normalizeText(collectInlineText(element))
 
-      let linkText = normalizeText(buffer.slice(before))
       if (!linkText) {
-        const label = normalizeText(
+        linkText = normalizeText(
           element.getAttribute('aria-label') ?? element.getAttribute('title') ?? ''
         )
-        if (label) {
-          buffer += ` ${label}`
-          linkText = label
-        }
+      }
+
+      if (linkText) {
+        if (buffer && !/\s$/.test(buffer)) buffer += ' '
+        buffer += linkText
       }
 
       if (linkText && linkUrl && !linkText.includes(linkUrl) && !buffer.includes(`(${linkUrl})`)) {
@@ -278,6 +277,24 @@ function extractBlocks(root: Element, pageTitle: string, origin: string): TextBl
   flush()
 
   return blocks
+}
+
+function collectInlineText(node: Node): string {
+  if (node.nodeType === 3) return node.textContent ?? ''
+  if (node.nodeType !== 1) return ''
+
+  const element = node as Element
+  const tag = element.tagName.toUpperCase()
+  if (tag === 'BR') return ' '
+
+  let text = ''
+  element.childNodes.forEach((child) => {
+    text += collectInlineText(child)
+  })
+
+  // Keep block-level children (for example <p> inside social links) from
+  // running their text together with adjacent inline content.
+  return BLOCK_TAGS.has(tag) ? ` ${text} ` : text
 }
 
 function extractHeadingText(element: Element): string {
