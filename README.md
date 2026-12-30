@@ -47,7 +47,7 @@ The homepage includes an optional floating chat widget backed by a Cloudflare Wo
 ### How it works
 
 - During `astro build`, `src/integrations/chat-knowledge.ts` extracts the `<main>` content of the built pages and writes `dist/chat-knowledge.json`. Both GitHub Pages and Firebase Hosting publish this file.
-- The Worker in [`worker/`](./worker) loads that index (GitHub Pages first, Firebase Hosting as fallback), retrieves relevant chunks with a small in-Worker BM25 search, and asks a Workers AI model (`@cf/meta/llama-3.2-3b-instruct` by default) to answer from the supplied context.
+- The Worker in [`worker/`](./worker) loads that index (GitHub Pages first, Firebase Hosting as fallback), retrieves relevant chunks with a small in-Worker BM25 search, and asks a Workers AI model (`@cf/zai-org/glm-4.7-flash` by default) to answer from the supplied context.
 - The browser sends recent conversation history with each request; the Worker does not store conversation state or log message contents.
 - The widget is vanilla TypeScript/CSS in `src/components/chat/ChatWidget.astro`, mounted only in `src/pages/index.astro`.
 
@@ -72,7 +72,7 @@ Then build/preview the site and run the Worker. See [`worker/README.md`](./worke
    npm run deploy
    ```
 
-2. In GitHub, open **Settings → Secrets and variables → Actions → Variables** and add a repository variable named `PUBLIC_CHAT_API_URL` set to the deployed Worker URL (for example `https://lexciese-chat.<your-subdomain>.workers.dev`, without `/api/chat` or a trailing slash).
+2. In GitHub, open **Settings → Secrets and variables → Actions** and add either a repository **variable** or a repository **secret** named `PUBLIC_CHAT_API_URL` set to the deployed Worker URL (for example `https://lexciese-chat.<your-subdomain>.workers.dev`, without `/api/chat` or a trailing slash). The production workflows accept either.
 
 3. Push to `main` or run the workflows. The GitHub Pages workflow and the Firebase Hosting merge workflow both pass `PUBLIC_CHAT_API_URL` to the build. The Firebase pull-request preview workflow deliberately omits it, so PR previews do not show the widget.
 

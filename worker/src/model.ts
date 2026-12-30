@@ -1,6 +1,6 @@
 import type { ChatEnv, PromptMessage } from './types'
 
-export const DEFAULT_MODEL = '@cf/meta/llama-3.2-3b-instruct'
+export const DEFAULT_MODEL = '@cf/zai-org/glm-4.7-flash'
 export const MODEL_MAX_OUTPUT_TOKENS = 320
 export const MODEL_TEMPERATURE = 0.2
 const MAX_REPLY_CHARS = 4_000
@@ -9,10 +9,17 @@ const MAX_REPLY_CHARS = 4_000
 export async function generateReply(env: ChatEnv, messages: PromptMessage[]): Promise<string> {
   const model = env.AI_MODEL?.trim() || DEFAULT_MODEL
 
+  // GLM-4.7-Flash is a reasoning model. Disable hidden thinking so the small
+  // output budget is spent on the visitor-facing answer.
+  const thinkingConfig = model.startsWith('@cf/zai-org/glm-')
+    ? { chat_template_kwargs: { enable_thinking: false } }
+    : {}
+
   const result = await env.AI.run(model, {
     messages,
     max_tokens: MODEL_MAX_OUTPUT_TOKENS,
-    temperature: MODEL_TEMPERATURE
+    temperature: MODEL_TEMPERATURE,
+    ...thinkingConfig
   })
 
   const reply = extractResponseText(result)

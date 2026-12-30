@@ -12,7 +12,7 @@
   "vars": {
     // Small instruct model served by Workers AI. Change this to another
     // Workers AI text-generation model ID if you want to compare quality/cost.
-    "AI_MODEL": "@cf/meta/llama-3.2-3b-instruct",
+    "AI_MODEL": "@cf/zai-org/glm-4.7-flash",
     // First URL is the primary source; later URLs are fallbacks.
     "KNOWLEDGE_URLS": "https://lexciese.github.io/chat-knowledge.json,https://falahnaufalzaki.web.app/chat-knowledge.json",
     // Exact origins allowed to call POST /api/chat.

@@ -2,7 +2,7 @@
 
 Cloudflare Worker backend for the homepage AI assistant. It answers questions about Falah using only the public pages of the site, retrieved from the build-time `chat-knowledge.json` index.
 
-The Worker uses the Workers AI binding (`AI`) with `@cf/meta/llama-3.2-3b-instruct` by default. Model inference runs on Cloudflare's infrastructure; no model weights are bundled in the Worker.
+The Worker uses the Workers AI binding (`AI`) with `@cf/zai-org/glm-4.7-flash` by default. Model inference runs on Cloudflare's infrastructure; no model weights are bundled in the Worker.
 
 ## Endpoints
 
@@ -55,7 +55,7 @@ cd worker
 npm run deploy
 ```
 
-Wrangler prints the deployed `https://...workers.dev` URL. Then, in the GitHub repository settings, add a repository **variable** named `PUBLIC_CHAT_API_URL` with that URL (no trailing slash, no `/api/chat`). Both production workflows read it:
+Wrangler prints the deployed `https://...workers.dev` URL. Then, in the GitHub repository settings, add a repository **variable** or **secret** named `PUBLIC_CHAT_API_URL` with that URL (no trailing slash, no `/api/chat`). Both production workflows read either one:
 
 - `.github/workflows/deploy.yml` (GitHub Pages)
 - `.github/workflows/firebase-hosting-merge.yml` (Firebase Hosting live channel)

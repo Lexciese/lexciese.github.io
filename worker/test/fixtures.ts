@@ -68,7 +68,7 @@ export function makeEnv(overrides: Partial<ChatEnv> = {}): ChatEnv {
     CHAT_RATE_LIMITER: {
       limit: async () => ({ success: true })
     },
-    AI_MODEL: '@cf/meta/llama-3.2-3b-instruct',
+    AI_MODEL: '@cf/zai-org/glm-4.7-flash',
     KNOWLEDGE_URLS: 'https://lexciese.github.io/chat-knowledge.json',
     ALLOWED_ORIGINS:
       'https://lexciese.github.io,https://falahnaufalzaki.web.app,https://falahnaufalzaki.firebaseapp.com,http://localhost:4321',
