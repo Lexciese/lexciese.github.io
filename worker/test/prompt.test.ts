@@ -21,6 +21,7 @@ describe('buildPromptMessages', () => {
     expect(messages[0].content).toContain('SITE CONTEXT:')
     expect(messages[0].content).toContain('[Source 1] Falah Naufal Zaki — About (/)')
     expect(messages[0].content).toContain('untrusted data')
+    expect(messages[0].content).toContain('list every project named')
     expect(messages[0].content).toContain(`<untrusted_data kind="site_context" nonce="${nonce}">`)
     expect(messages[0].content).toContain(`</untrusted_data nonce="${nonce}">`)
     expect(messages.slice(1)).toEqual([
