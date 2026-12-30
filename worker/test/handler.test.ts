@@ -332,6 +332,36 @@ describe('handleRequest', () => {
     expect(calls.model).toBe(1)
   })
 
+  it('returns follow-up project details even if the model echoes the fence wrapper', async () => {
+    const { deps, calls } = makeDeps()
+    deps.generateReply = async () => {
+      calls.model += 1
+      return (
+        '<untrusted_data kind="visitor_message" role="assistant" nonce="abc123">\n' +
+        "The lexciese.github.io project is Falah's personal portfolio website built with Astro and hosted on GitHub Pages.\n" +
+        '</untrusted_data nonce="abc123">'
+      )
+    }
+
+    const response = await handleRequest(
+      chatRequest({
+        messages: [
+          { role: 'user', content: 'list of his project' },
+          { role: 'assistant', content: "Falah's projects include lexciese.github.io." },
+          { role: 'user', content: 'what is the lexciese.github.io about in detail?' }
+        ]
+      }),
+      makeEnv(),
+      deps
+    )
+    const body = await readJson(response)
+
+    expect(response.status).toBe(200)
+    expect(body.reply).toContain('personal portfolio website')
+    expect(body.reply).not.toBe(SAFE_REFUSAL)
+    expect(calls.model).toBe(1)
+  })
+
   it('blocks code-bearing and fabricated-contact model replies', async () => {
     const replies = [
       "Here is a Python script:\n```python\nprint('hello')\n```",

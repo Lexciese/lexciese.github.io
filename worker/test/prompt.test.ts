@@ -22,6 +22,7 @@ describe('buildPromptMessages', () => {
     expect(messages[0].content).toContain('[Source 1] Falah Naufal Zaki — About (/)')
     expect(messages[0].content).toContain('untrusted data')
     expect(messages[0].content).toContain('list every project named')
+    expect(messages[0].content).toContain('Never include <untrusted_data> tags')
     expect(messages[0].content).toContain(`<untrusted_data kind="site_context" nonce="${nonce}">`)
     expect(messages[0].content).toContain(`</untrusted_data nonce="${nonce}">`)
     expect(messages.slice(1)).toEqual([
@@ -29,10 +30,7 @@ describe('buildPromptMessages', () => {
         role: 'user',
         content: `<untrusted_data kind="visitor_message" role="user" nonce="${nonce}">\nWhere does Falah study?\n</untrusted_data nonce="${nonce}">`
       },
-      {
-        role: 'assistant',
-        content: `<untrusted_data kind="visitor_message" role="assistant" nonce="${nonce}">\nAt Universitas Gadjah Mada.\n</untrusted_data nonce="${nonce}">`
-      },
+      { role: 'assistant', content: 'At Universitas Gadjah Mada.' },
       {
         role: 'user',
         content: `<untrusted_data kind="visitor_message" role="user" nonce="${nonce}">\nWhat is his major?\n</untrusted_data nonce="${nonce}">`

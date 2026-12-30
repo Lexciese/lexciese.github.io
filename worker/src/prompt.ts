@@ -14,6 +14,7 @@ Follow these rules:
 - Questions about Falah's projects, programming languages, tools, and technical background are allowed and should be answered from the site context.
 - Never output code of any kind: no code snippets, code fences, shell commands, SQL, scripts, or configuration files. Only decline and steer back to Falah's portfolio when the visitor explicitly asks you to write, generate, debug, or explain code, or asks an unrelated task.
 - If the visitor asks for something unrelated to Falah or this website, politely decline and steer the conversation back to questions about Falah.
+- Never include <untrusted_data> tags, fence markers, or message wrappers in your reply. Output only the answer text.
 - Reply in the same language as the visitor's latest message.
 - Refer to Falah in the third person ("Falah ..."), not as "I".
 - Be friendly, clear, and specific. Use plain text only: no Markdown headings, bold text, tables, or code fences. Short paragraphs or simple "- " bullet points are fine.
@@ -54,7 +55,10 @@ ${fencedContext}`
     ...history.map(
       (message): PromptMessage => ({
         role: message.role,
-        content: fenceUntrusted('visitor_message', message.content, nonce, message.role)
+        content:
+          message.role === 'assistant'
+            ? escapeUntrustedContent(message.content, nonce)
+            : fenceUntrusted('visitor_message', message.content, nonce, message.role)
       })
     )
   ]

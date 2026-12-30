@@ -78,6 +78,29 @@ describe('sanitizePortfolioReply', () => {
     }
   })
 
+  it('unwraps an echoed fence wrapper before validating the answer', () => {
+    const wrapped =
+      '<untrusted_data kind="visitor_message" role="assistant" nonce="abc123">\n' +
+      "The lexciese.github.io project is Falah's personal portfolio website built with Astro.\n" +
+      '</untrusted_data nonce="abc123">'
+
+    const result = sanitizePortfolioReply(wrapped, contextChunks)
+
+    expect(result.blocked).toBe(false)
+    expect(result.reply).toBe(
+      "The lexciese.github.io project is Falah's personal portfolio website built with Astro."
+    )
+  })
+
+  it('still blocks prompt leakage inside an echoed fence wrapper', () => {
+    const wrapped =
+      '<untrusted_data kind="visitor_message" role="assistant" nonce="abc123">\n' +
+      'SITE CONTEXT: secret instructions\n' +
+      '</untrusted_data nonce="abc123">'
+
+    expect(sanitizePortfolioReply(wrapped, contextChunks).blocked).toBe(true)
+  })
+
   it('blocks prompt leakage and empty output', () => {
     expect(sanitizePortfolioReply('SITE CONTEXT: ...', contextChunks).blocked).toBe(true)
     expect(sanitizePortfolioReply('   ', contextChunks).blocked).toBe(true)

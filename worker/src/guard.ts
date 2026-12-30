@@ -34,6 +34,9 @@ const CODE_INLINE_PATTERN =
 const PROMPT_LEAK_PATTERN =
   /SITE CONTEXT:|<\s*\/?\s*untrusted_data\b|You are the AI assistant on Falah Naufal Zaki|Follow these rules:/i
 
+const FENCE_WRAPPER_PATTERN =
+  /^\s*<untrusted_data\b[^>]*>\s*([\s\S]*?)\s*<\/untrusted_data(?:\s[^>]*)?>\s*$/i
+
 /** Rejects obvious code-generation, prompt-injection, and abuse requests before inference. */
 export function shouldRefuseBeforeInference(text: string): boolean {
   const normalized = text.trim()
@@ -61,7 +64,7 @@ export function sanitizePortfolioReply(
   reply: string,
   chunks: KnowledgeChunk[]
 ): SanitizedReply {
-  const cleaned = reply.replace(/\r\n/g, '\n').trim()
+  const cleaned = unwrapEchoedFence(reply.replace(/\r\n/g, '\n'))
   if (!cleaned) return blockedReply()
 
   if (
@@ -73,6 +76,16 @@ export function sanitizePortfolioReply(
   }
 
   return { reply: cleaned, blocked: false }
+}
+
+function unwrapEchoedFence(reply: string): string {
+  let current = reply.trim()
+  for (let depth = 0; depth < 2; depth += 1) {
+    const match = current.match(FENCE_WRAPPER_PATTERN)
+    if (!match) break
+    current = match[1].trim()
+  }
+  return current
 }
 
 function blockedReply(): SanitizedReply {
