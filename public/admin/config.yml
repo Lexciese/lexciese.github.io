@@ -331,3 +331,91 @@ collections:
           - name: mottoDetail
             label: Motto detail
             widget: string
+
+      - name: skills
+        label: Skills
+        file: src/data/skills.json
+        format: json
+        icon: psychology
+        fields:
+          - name: skills
+            label: Skill groups
+            label_singular: Skill group
+            widget: list
+            root: true
+            collapsed: true
+            summary: '{{title}}'
+            fields:
+              - name: title
+                label: Title
+                widget: string
+              - name: skills
+                label: Skills
+                widget: list
+
+      - name: links
+        label: Links
+        file: src/data/links.json
+        format: json
+        icon: link
+        fields:
+          - name: email
+            label: Email
+            widget: string
+          - name: github
+            label: GitHub
+            widget: object
+            collapsed: true
+            fields:
+              - name: username
+                label: Username
+                widget: string
+              - name: url
+                label: URL
+                widget: string
+              - name: name
+                label: Display name
+                widget: string
+              - name: intro
+                label: Intro
+                widget: string
+              - name: avatar
+                label: Avatar path
+                widget: string
+          - name: linkedin
+            label: LinkedIn
+            widget: object
+            collapsed: true
+            fields:
+              - name: url
+                label: URL
+                widget: string
+              - name: name
+                label: Display name
+                widget: string
+              - name: intro
+                label: Intro
+                widget: string
+              - name: avatar
+                label: Avatar path
+                widget: string
+          - name: instagram
+            label: Instagram
+            widget: object
+            collapsed: true
+            fields:
+              - name: url
+                label: URL
+                widget: string
+              - name: name
+                label: Display name
+                widget: string
+              - name: intro
+                label: Intro
+                widget: string
+              - name: avatar
+                label: Avatar path
+                widget: string
+          - name: websiteRepo
+            label: Website repository URL
+            widget: string
