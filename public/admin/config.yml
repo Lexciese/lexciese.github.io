@@ -13,7 +13,7 @@ backend:
   name: github
   repo: Lexciese/lexciese.github.io
   branch: main
-  base_url: https://sveltia-cms-auth.lexciese.workers.dev/
+  base_url: https://sveltia-cms-auth.lexciese.workers.dev
   commit_messages:
     create: 'content: create {{collection}} "{{slug}}"'
     update: 'content: update {{collection}} "{{slug}}"'
