@@ -1,0 +1,333 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+# Git backend
+# Production sign-in on GitHub Pages requires an OAuth client. Either:
+#   1. Deploy https://github.com/sveltia/sveltia-cms-auth as a Cloudflare Worker,
+#      connected to a GitHub App installed on this repository with Contents
+#      read/write access and ALLOWED_DOMAINS=lexciese.github.io, then set
+#      base_url below to the Worker URL and commit the change; or
+#   2. Use "Sign in with Token" with a GitHub personal access token that has
+#      Contents read/write access to Lexciese/lexciese.github.io.
+# Local editing (Work with Local Repository) does not use authentication.
+backend:
+  name: github
+  repo: Lexciese/lexciese.github.io
+  branch: main
+  # base_url: https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev
+  commit_messages:
+    create: 'content: create {{collection}} "{{slug}}"'
+    update: 'content: update {{collection}} "{{slug}}"'
+    delete: 'content: delete {{collection}} "{{slug}}"'
+    uploadMedia: 'content: upload {{path}}'
+    deleteMedia: 'content: delete {{path}}'
+
+site_url: https://lexciese.github.io
+display_url: https://lexciese.github.io
+logo_url: https://lexciese.github.io/favicon/android-chrome-192x192.png
+
+# Global/fallback media folder. Blog posts and projects override these below.
+media_folder: public/images
+public_folder: /images
+
+collections:
+  - name: blog
+    label: Blog
+    label_singular: Post
+    icon: article
+    folder: src/content/blog
+    path: '{{slug}}/index'
+    extension: mdx
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    summary: '{{title}} — {{publishDate}}'
+    sortable_fields:
+      - { field: publishDate, default_sort: desc }
+      - title
+      - updatedDate
+    # Keep uploads inside each post's page bundle so relative image paths keep working.
+    media_folder: ''
+    public_folder: ''
+    fields:
+      - name: title
+        label: Title
+        widget: string
+        hint: Maximum 60 characters.
+      - name: description
+        label: Description
+        widget: text
+        hint: Maximum 160 characters.
+      - name: publishDate
+        label: Publish date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        picker_utc: true
+      - name: updatedDate
+        label: Updated date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        picker_utc: true
+        required: false
+      - name: tags
+        label: Tags
+        widget: list
+        required: false
+        default: []
+      - name: language
+        label: Language
+        widget: string
+        required: false
+      - name: draft
+        label: Draft
+        widget: boolean
+        default: false
+        required: false
+      - name: comment
+        label: Enable comments
+        widget: boolean
+        default: true
+        required: false
+      - name: heroImage
+        label: Hero image
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - name: src
+            label: Image
+            widget: image
+            required: true
+          - name: alt
+            label: Alt text
+            widget: string
+            required: false
+          - name: color
+            label: Highlight color
+            widget: string
+            required: false
+            hint: Optional CSS color, e.g. hsl(220 90% 56%).
+      - name: body
+        label: Body
+        widget: markdown
+
+  - name: projects
+    label: Projects
+    label_singular: Project
+    icon: rocket_launch
+    folder: src/content/projects
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    summary: '{{name}}'
+    sortable_fields:
+      - { field: order, default_sort: asc }
+      - name
+      - kind
+    fields:
+      - name: name
+        label: Name
+        widget: string
+      - name: description
+        label: Description
+        widget: text
+      - name: image
+        label: Image
+        widget: image
+        required: false
+        accept: '.jpg,.jpeg,.png,.gif'
+        hint: Stored as a filename in src/assets/projects. JPG, PNG, or GIF only.
+        # The site resolves image as a bare filename in src/assets/projects, so upload
+        # there but save only the filename in frontmatter (empty public_folder).
+        media_folder: /src/assets/projects
+        public_folder: ''
+        media_libraries:
+          default:
+            config:
+              folders:
+                - field
+      - name: links
+        label: Links
+        label_singular: Link
+        widget: list
+        min: 1
+        summary: '{{fields.type}} — {{fields.href}}'
+        fields:
+          - name: type
+            label: Type
+            widget: string
+            hint: For example github, site, doc, release, or instagram.
+          - name: href
+            label: URL
+            widget: string
+            hint: Full URL, including https://
+      - name: featured
+        label: Featured
+        widget: boolean
+        default: false
+        required: false
+      - name: order
+        label: Order
+        widget: number
+        default: 0
+        value_type: int
+        required: false
+      - name: kind
+        label: Kind
+        widget: select
+        default: project
+        options:
+          - { label: Project, value: project }
+          - { label: Organization, value: organization }
+
+  - name: education
+    label: Education
+    label_singular: Education entry
+    icon: school
+    folder: src/content/education
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    summary: '{{degree}} — {{institution}}'
+    sortable_fields:
+      - { field: order, default_sort: asc }
+      - degree
+    fields:
+      - name: degree
+        label: Degree / program
+        widget: string
+      - name: institution
+        label: Institution
+        widget: string
+      - name: date
+        label: Date
+        widget: string
+        default: Current
+        required: false
+      - name: href
+        label: Link
+        widget: string
+        required: false
+        hint: Optional full URL, including https://
+      - name: order
+        label: Order
+        widget: number
+        default: 0
+        value_type: int
+        required: false
+      - name: body
+        label: Details
+        widget: markdown
+        required: false
+
+  - name: experience
+    label: Experience
+    label_singular: Experience entry
+    icon: work
+    folder: src/content/experience
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    summary: '{{role}} — {{organization}}'
+    sortable_fields:
+      - { field: order, default_sort: asc }
+      - role
+    fields:
+      - name: role
+        label: Role
+        widget: string
+      - name: organization
+        label: Organization
+        widget: string
+      - name: date
+        label: Date
+        widget: string
+        default: Current
+        required: false
+      - name: order
+        label: Order
+        widget: number
+        default: 0
+        value_type: int
+        required: false
+      - name: body
+        label: Details
+        widget: markdown
+        required: false
+
+  - name: docs
+    label: Docs
+    label_singular: Doc
+    icon: description
+    folder: src/content/docs
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    # Existing docs use the docs/<section>/<slug>.md layout, so keep folders as
+    # plain folders instead of turning each folder into an index-file entry.
+    nested:
+      depth: 100
+      subfolders: false
+    fields:
+      - name: title
+        label: Title
+        widget: string
+        hint: Maximum 60 characters.
+      - name: description
+        label: Description
+        widget: text
+        hint: Maximum 160 characters.
+      - name: publishDate
+        label: Publish date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        picker_utc: true
+        required: false
+      - name: updatedDate
+        label: Updated date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        picker_utc: true
+        required: false
+      - name: tags
+        label: Tags
+        widget: list
+        required: false
+        default: []
+      - name: draft
+        label: Draft
+        widget: boolean
+        default: false
+        required: false
+      - name: body
+        label: Body
+        widget: markdown
+
+  # Singleton profile data. Keeping this as a file collection edits src/data/about.json
+  # in place, so the existing Astro pages keep reading the same JSON shape.
+  - name: about
+    label: About Page
+    icon: person
+    files:
+      - name: profile
+        label: Profile
+        file: src/data/about.json
+        format: json
+        fields:
+          - name: summary
+            label: Summary
+            widget: text
+          - name: motto
+            label: Motto
+            widget: string
+          - name: mottoDetail
+            label: Motto detail
+            widget: string
