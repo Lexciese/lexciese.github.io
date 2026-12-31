@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets'
 import { getCollection } from 'astro:content'
 
-import { Quote } from 'astro-pure/advanced'
 import { PostPreview } from 'astro-pure/components/pages'
 import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
 import { Button, Card, Icon, Label } from 'astro-pure/user'
@@ -13,6 +12,7 @@ import ProjectCard from '@/components/home/ProjectCard.astro'
 import Section from '@/components/home/Section.astro'
 import SkillLayout from '@/components/home/SkillLayout.astro'
 import avatar from '@/assets/avatar.png'
+import links from '@/data/links.json'
 import skills from '@/data/skills.json'
 import config from '@/site-config'
 
@@ -50,7 +50,7 @@ const educations = (await getCollection('education')).sort(
           <Label
             title='Email'
             as='a'
-            href="mailto:falahnzk@gmail.com"
+            href={`mailto:${links.email}`}
             target='_blank'
           >
             <Icon name='email' class='size-5' slot='icon' />
@@ -58,7 +58,7 @@ const educations = (await getCollection('education')).sort(
           <Label
             title='GitHub'
             as='a'
-            href='https://github.com/Lexciese'
+            href={links.github.url}
             target='_blank'
           >
             <Icon name='github' class='size-5' slot='icon' />
@@ -66,7 +66,7 @@ const educations = (await getCollection('education')).sort(
           <Label
             title='LinkedIn'
             as='a'
-            href='https://www.linkedin.com/in/falahnzk/'
+            href={links.linkedin.url}
             target='_blank'
           >
             <Icon name='instagram' class='size-5' slot='icon' />
@@ -74,7 +74,7 @@ const educations = (await getCollection('education')).sort(
           <Label
             title='Instagram'
             as='a'
-            href='https://www.instagram.com/ikaz_zk/'
+            href={links.instagram.url}
             target='_blank'
           >
             <Icon name='instagram' class='size-5' slot='icon' />
@@ -164,7 +164,6 @@ const educations = (await getCollection('education')).sort(
         }
       </Section>
     </div>
-    <Quote class='mt-12' />
   </main>
 
   <ChatWidget />

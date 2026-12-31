@@ -1,11 +1,10 @@
 ---
-import links from 'public/links.json'
 import config from 'virtual:config'
 
 import { Comment } from 'astro-pure/advanced'
-import { Collapse, Timeline } from 'astro-pure/user'
 import PageLayout from '@/layouts/CommonPage.astro'
 import FriendList from '@/components/links/FriendList.astro'
+import siteLinks from '@/data/links.json'
 
 const headings = [
   { depth: 2, slug: 'professional', text: 'Professional' },
@@ -14,7 +13,34 @@ const headings = [
   { depth: 2, slug: 'apply-links', text: 'Apply Links' }
 ]
 
-const { friends } = links
+const friends = [
+  {
+    id_name: 'common-links',
+    desc: 'Common links',
+    link_list: [
+      {
+        name: siteLinks.linkedin.name,
+        intro: siteLinks.linkedin.intro,
+        link: siteLinks.linkedin.url,
+        avatar: siteLinks.linkedin.avatar
+      },
+      {
+        name: siteLinks.github.name,
+        intro: siteLinks.github.intro,
+        link: siteLinks.github.url,
+        avatar: siteLinks.github.avatar
+      },
+      {
+        name: siteLinks.instagram.name,
+        intro: siteLinks.instagram.intro,
+        link: siteLinks.instagram.url,
+        avatar: siteLinks.instagram.avatar
+      }
+    ]
+  },
+  { id_name: 'special-links', desc: 'Special links', link_list: [] },
+  { id_name: 'apply-links', desc: 'Apply links', link_list: [] }
+]
 const linksConf = config.integ.links
 ---
 
@@ -25,7 +51,7 @@ const linksConf = config.integ.links
   <div class="mb-6">
     <p class="mb-3">You can find me on these platforms:</p>
     <div class="flex flex-wrap items-center gap-4 mt-2">
-      <a href="mailto:falahnzk@gmail.com" 
+      <a href={`mailto:${siteLinks.email}`} 
         class="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors text-lg" 
         target="_blank" 
         rel="noopener noreferrer">
@@ -38,34 +64,34 @@ const linksConf = config.integ.links
         <span>Email</span>
       </a>
 
-      <a href="https://www.linkedin.com/in/falahnzk/" 
+      <a href={siteLinks.linkedin.url} 
          class="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors text-lg" 
          target="_blank" 
          rel="noopener noreferrer">
         <span>
-          <img src="/icons/social/linkedin.svg" alt="LinkedIn" width="24" height="24" />
+          <img src={siteLinks.linkedin.avatar} alt={siteLinks.linkedin.name} width="24" height="24" />
         </span>
-        <span>LinkedIn</span>
+        <span>{siteLinks.linkedin.name}</span>
       </a>
       
-      <a href="https://github.com/lexciese" 
+      <a href={siteLinks.github.url} 
          class="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors text-lg" 
          target="_blank" 
          rel="noopener noreferrer">
         <span>
-          <img src="/icons/social/github.svg" alt="GitHub" width="24" height="24" />
+          <img src={siteLinks.github.avatar} alt={siteLinks.github.name} width="24" height="24" />
         </span>
-        <span>GitHub</span>
+        <span>{siteLinks.github.name}</span>
       </a>
       
-      <a href="https://www.instagram.com/ikaz_zk/" 
+      <a href={siteLinks.instagram.url} 
          class="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors text-lg" 
          target="_blank" 
          rel="noopener noreferrer">
         <span>
-          <img src="/icons/social/instagram.svg" alt="Instagram" width="24" height="24" />
+          <img src={siteLinks.instagram.avatar} alt={siteLinks.instagram.name} width="24" height="24" />
         </span>
-        <span>Instagram</span>
+        <span>{siteLinks.instagram.name}</span>
       </a>
     </div>
     
@@ -73,7 +99,7 @@ const linksConf = config.integ.links
       <p class="text-sm text-muted-foreground">
         Electronics and Instrumentation undergrad student @ Universitas Gadjah Mada<br>
         Humanoid motion programmer at Altair Gadjah Mada Robotic Team<br>
-        <strong>Email:</strong> falahnzk@gmail.com
+        <strong>Email:</strong> {siteLinks.email}
       </p>
     </div>
   </div>

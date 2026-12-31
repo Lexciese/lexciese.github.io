@@ -6,6 +6,7 @@ import PageLayout from '@/layouts/CommonPage.astro'
 import MarkdownBody from '@/components/MarkdownBody.astro'
 import Substats from '@/components/about/Substats.astro'
 import ToolSection from '@/components/about/ToolSection.astro'
+import links from '@/data/links.json'
 import skills from '@/data/skills.json'
 
 const headings = [
@@ -132,13 +133,14 @@ const experiences = (await getCollection('experience')).sort(
         {
           platform: 'GitHub',
           icon: 'github',
-          link: 'https://github.com/Lexciese',
+          link: links.github.url,
           text: 'followers',
-          api: 'github/Lexciese'
+          api: `github/${links.github.username}`
         },
         {
           platform: 'Instagram',
           icon: 'instagram',
+          link: links.instagram.url,
           text: 'followers'
         }
       ]}
@@ -168,7 +170,7 @@ const experiences = (await getCollection('experience')).sort(
       >
     </li>
     <li>
-      Site hosting: <a href='https://github.com/Lexciese/lexciese.github.io' target='_blank'>GitHub Pages</a>
+      Site hosting: <a href={links.websiteRepo} target='_blank'>GitHub Pages</a>
     </li>
     <li>Comment system: <a href='https://waline.js.org' target='_blank'>Waline</a></li>
   </ul>

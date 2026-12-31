@@ -1,5 +1,7 @@
 import type { CardListData, Config, IntegrationUserConfig, ThemeUserConfig } from 'astro-pure/types'
 
+import links from './data/links.json'
+
 export const theme: ThemeUserConfig = {
   // === Basic configuration ===
   /** Title for your website. Will be used in metadata and as browser tab title. */
@@ -62,12 +64,12 @@ export const theme: ThemeUserConfig = {
     /** Required registration information */
     registration: {
       text: '© 2025 Falah Naufal Zaki',
-      url: 'https://github.com/Lexciese'
+      url: links.github.url
     },
     /** Optional details about the social media accounts for this site. */
     social: { 
-      github: 'https://github.com/Lexciese',
-      email: 'mailto:falahnzk@gmail.com' // Replace with your actual email
+      github: links.github.url,
+      email: `mailto:${links.email}`
     }
   },
 

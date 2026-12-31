@@ -5,6 +5,7 @@ import { getCollection } from 'astro:content'
 import { Button, Icon } from 'astro-pure/user'
 import PageLayout from '@/layouts/CommonPage.astro'
 import ProjectSection from '@/components/projects/ProjectSection.astro'
+import links from '@/data/links.json'
 import config from '@/site-config'
 
 const headings = [
@@ -36,7 +37,7 @@ const organizations = allProjects
   <p>GitHub Activities:</p>
   <p>
     <Image
-      src='https://ghchart.rshah.org/659eb9/lexciese'
+      src={`https://ghchart.rshah.org/659eb9/${links.github.username}`}
       alt='github activities'
       inferSize
       loading='lazy'
@@ -58,11 +59,11 @@ const organizations = allProjects
     If you would like to collaborate on a project or have any questions, feel free to reach out!
   </p>
   <div class="flex gap-4 my-4">
-    <Button href="mailto:falahnzk@gmail.com" title='Email me' target='_blank'>
+    <Button href={`mailto:${links.email}`} title='Email me' target='_blank'>
       <Icon class='size-5' name='email' slot='before' />
       Email
     </Button>
-    <Button href="https://www.linkedin.com/in/falahnzk/" title='LinkedIn Profile' target='_blank'>
+    <Button href={links.linkedin.url} title='LinkedIn Profile' target='_blank'>
       <Icon class='size-5' name='link' slot='before' />
       LinkedIn
     </Button>

@@ -1,0 +1,23 @@
+{
+  "email": "falahnzk@gmail.com",
+  "github": {
+    "username": "Lexciese",
+    "url": "https://github.com/Lexciese",
+    "name": "GitHub",
+    "intro": "My open-source projects and contributions",
+    "avatar": "/icons/social/github.svg"
+  },
+  "linkedin": {
+    "url": "https://www.linkedin.com/in/falahnzk/",
+    "name": "LinkedIn",
+    "intro": "My professional profile - connect with me!",
+    "avatar": "/icons/social/linkedin.svg"
+  },
+  "instagram": {
+    "url": "https://www.instagram.com/ikaz_zk/",
+    "name": "Instagram",
+    "intro": "My personal photos and moments",
+    "avatar": "/icons/social/instagram.svg"
+  },
+  "websiteRepo": "https://github.com/Lexciese/lexciese.github.io"
+}
