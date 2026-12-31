@@ -6,6 +6,7 @@ import PageLayout from '@/layouts/CommonPage.astro'
 import MarkdownBody from '@/components/MarkdownBody.astro'
 import Substats from '@/components/about/Substats.astro'
 import ToolSection from '@/components/about/ToolSection.astro'
+import about from '@/data/about.json'
 import links from '@/data/links.json'
 import skills from '@/data/skills.json'
 
@@ -27,11 +28,8 @@ const experiences = (await getCollection('experience')).sort(
 ---
 
 <PageLayout title='About' {headings} info='/about'>
-  <p>
-    I am passionate about Software Engineering, Robotics, and Control Systems and am actively learning about these fields. 
-    Currently focused on humanoid robotics motion programming with the Altair Gadjah Mada Robotic Team.
-  </p>
-  <p>My motto: Stay curious, keep building. <Spoiler>Learning is a lifelong journey</Spoiler></p>
+  <p>{about.summary}</p>
+  <p>My motto: {about.motto} <Spoiler>{about.mottoDetail}</Spoiler></p>
   <Button title='Contact Me' class='w-fit' href='/links' style='ahead' />
 
   {/* education */}
