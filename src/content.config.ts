@@ -53,4 +53,43 @@ const docs = defineCollection({
     })
 })
 
-export const collections = { blog, docs }
+const linkSchema = z.object({
+  type: z.string(),
+  href: z.string().url()
+})
+
+const projects = defineCollection({
+  loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    name: z.string(),
+    description: z.string(),
+    image: z.string().optional(),
+    links: z.array(linkSchema).min(1),
+    featured: z.boolean().default(false),
+    order: z.number().default(0),
+    kind: z.enum(['project', 'organization']).default('project')
+  })
+})
+
+const experience = defineCollection({
+  loader: glob({ base: './src/content/experience', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    role: z.string(),
+    organization: z.string(),
+    date: z.string().default('Current'),
+    order: z.number().default(0)
+  })
+})
+
+const education = defineCollection({
+  loader: glob({ base: './src/content/education', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    degree: z.string(),
+    institution: z.string(),
+    date: z.string().default('Current'),
+    href: z.string().url().optional(),
+    order: z.number().default(0)
+  })
+})
+
+export const collections = { blog, docs, projects, experience, education }

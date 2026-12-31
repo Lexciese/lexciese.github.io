@@ -1,13 +1,10 @@
 ---
 import { Image } from 'astro:assets'
+import { getCollection } from 'astro:content'
 
-import type { iconsType } from 'astro-pure/types'
-import { Button, Collapse, Icon } from 'astro-pure/user'
+import { Button, Icon } from 'astro-pure/user'
 import PageLayout from '@/layouts/CommonPage.astro'
 import ProjectSection from '@/components/projects/ProjectSection.astro'
-import Sponsors from '@/components/projects/Sponsors.astro'
-import KeyIcon from '@/assets/icons/key.svg'
-import linkedin from '@/assets/icons/social/linkedin.svg'
 import config from '@/site-config'
 
 const headings = [
@@ -16,6 +13,22 @@ const headings = [
   { depth: 2, slug: 'organizations', text: 'Organizations' },
   { depth: 2, slug: 'contact', text: 'Contact' }
 ]
+
+const allProjects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+)
+const toSectionItem = (entry: (typeof allProjects)[number]) => ({
+  name: entry.data.name,
+  description: entry.data.description,
+  image: entry.data.image,
+  links: entry.data.links
+})
+const projects = allProjects
+  .filter((entry) => entry.data.kind === 'project')
+  .map(toSectionItem)
+const organizations = allProjects
+  .filter((entry) => entry.data.kind === 'organization')
+  .map(toSectionItem)
 ---
 
 <PageLayout title='Projects' {headings} info={{ slug: '/projects', hideComment: true }}>
@@ -30,54 +43,15 @@ const headings = [
     />
   </p>
   <p>
-    Electronics and Instrumentation undergrad student at Universitas Gadjah Mada. 
+    Electronics and Instrumentation undergrad student at Universitas Gadjah Mada.
     Passionate about Software Engineering, Robotics, and Control Systems.
   </p>
 
   <h2 id='projects'>Projects</h2>
-  <ProjectSection
-    project={[
-      {
-        name: '🌐 lexciese.github.io',
-        description: 'Personal portfolio website built with Astro',
-        links: [
-          { type: 'github', href: 'https://github.com/Lexciese/lexciese.github.io' }
-        ]
-      },
-      {
-        name: '🚗 mobil-mobilan',
-        description: 'Python-based project for vehicle simulation',
-        links: [
-          { type: 'github', href: 'https://github.com/Lexciese/mobil-mobilan' }
-        ]
-      },
-      {
-        name: '⚠️ bmkg-earthquake-alert-esp32',
-        description: 'Integration of BMKG\'s real-time earthquake data with ESP32 to notify users of seismic activity. With customizable thresholds for distance and magnitude.',
-        links: [
-          { type: 'github', href: 'https://github.com/Lexciese/bmkg-earthquake-alert-esp32' }
-        ]
-      },
-      {
-        name: '🦾 welding-arm-aubo-i3',
-        description: 'Python implementation for controlling the Aubo i3 robotic arm for welding applications',
-        links: [
-          { type: 'github', href: 'https://github.com/Lexciese/welding-arm-aubo-i3' }
-        ]
-      }
-    ]}
-  />
+  <ProjectSection project={projects} />
 
   <h2 id='organizations'>Organizations</h2>
-  <ProjectSection
-    project={[
-      {
-        name: 'Altair-Humanoid-GMRT',
-        description: 'Gadjah Mada University Robotics Team',
-        links: [{type: 'instagram', href: 'https://www.instagram.com/altair_ugm/'}, { type: 'github', href: 'https://github.com/Altair-Humanoid-GMRT' }]
-      },
-    ]}
-  />
+  <ProjectSection project={organizations} />
 
   <h2 id='contact'>Contact</h2>
   <p>

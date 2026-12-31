@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { render } from 'astro:content'
+
+import { cn } from 'astro-pure/utils'
+
+interface Props {
+  entry: CollectionEntry<'experience'> | CollectionEntry<'education'>
+  class?: string
+}
+
+const { entry, class: className } = Astro.props
+const { Content } = await render(entry)
+---
+
+<div class={cn('markdown-body text-muted-foreground', className)}>
+  <Content />
+</div>
+
+<style>
+  .markdown-body :global(ul) {
+    list-style: disc;
+    margin-inline-start: 1rem;
+  }
+  .markdown-body :global(ol) {
+    list-style: decimal;
+    margin-inline-start: 1rem;
+  }
+  .markdown-body :global(p) {
+    margin: 0;
+  }
+  .markdown-body :global(p + p),
+  .markdown-body :global(ul + p),
+  .markdown-body :global(p + ul) {
+    margin-top: 0.5rem;
+  }
+  .markdown-body :global(a) {
+    text-decoration: underline;
+  }
+</style>

@@ -1,0 +1,18 @@
+[
+  {
+    "title": "Languages",
+    "skills": ["C++", "Python", "JavaScript", "Shell"]
+  },
+  {
+    "title": "Engineering",
+    "skills": ["ROS2", "Arduino", "Robotics", "Control Systems"]
+  },
+  {
+    "title": "Software",
+    "skills": ["Autodesk Fusion", "Blender", "Arduino IDE"]
+  },
+  {
+    "title": "Interests",
+    "skills": ["Robotics competitions", "Automation", "IoT", "Embedded systems"]
+  }
+]

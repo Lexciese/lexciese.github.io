@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets'
+import { getCollection } from 'astro:content'
 
 import { Quote } from 'astro-pure/advanced'
 import { PostPreview } from 'astro-pure/components/pages'
@@ -7,18 +8,27 @@ import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
 import { Button, Card, Icon, Label } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import ChatWidget from '@/components/chat/ChatWidget.astro'
+import MarkdownBody from '@/components/MarkdownBody.astro'
 import ProjectCard from '@/components/home/ProjectCard.astro'
 import Section from '@/components/home/Section.astro'
 import SkillLayout from '@/components/home/SkillLayout.astro'
 import avatar from '@/assets/avatar.png'
+import skills from '@/data/skills.json'
 import config from '@/site-config'
-
-const languages = ['C++', 'Python', 'JavaScript', 'Shell']
-const backend = ['ROS2', 'Arduino', 'Robotics', 'Control Systems']
 
 const MAX_POSTS = 10
 const allPosts = await getBlogCollection()
 const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
+
+const featuredProjects = (await getCollection('projects'))
+  .filter((entry) => entry.data.kind === 'project' && entry.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+const experiences = (await getCollection('experience')).sort(
+  (a, b) => a.data.order - b.data.order
+)
+const educations = (await getCollection('education')).sort(
+  (a, b) => a.data.order - b.data.order
+)
 ---
 
 <PageLayout meta={{ title: 'Home' }} highlightColor='#659EB9'>
@@ -61,7 +71,7 @@ const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
           >
             <Icon name='instagram' class='size-5' slot='icon' />
           </Label>
-                    <Label
+          <Label
             title='Instagram'
             as='a'
             href='https://www.instagram.com/ikaz_zk/'
@@ -96,66 +106,62 @@ const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
       }
 
       <Section title='Experience'>
-        <Card
-          heading='Humanoid Motion Programmer'
-          subheading='Altair Gadjah Mada Robotic Team'
-          date='Current'
-          altText='Altair Robotics Team'
-          imageClass='h-12 w-auto md:-start-16'
-        >
-          <ul class='ms-4 list-disc text-muted-foreground'>
-            <li>
-              Developing motion control systems for humanoid robots
-            </li>
-            <li>
-              Working with ROS2 frameworks and C++ for robot programming
-            </li>
-            <li>
-              Implementing kinematics and control algorithms for robot movement
-            </li>
-          </ul>
-        </Card>
+        {
+          experiences.map((experience) => (
+            <Card
+              heading={experience.data.role}
+              subheading={experience.data.organization}
+              date={experience.data.date}
+            >
+              <MarkdownBody entry={experience} class='ms-4 list-disc' />
+            </Card>
+          ))
+        }
       </Section>
-      
+
       <Section title='Education'>
-        <Card
-          as='a'
-          heading='Electronics and Instrumentation'
-          subheading='Universitas Gadjah Mada'
-          date='Current'
-          href='https://ugm.ac.id'
-        >
-          <ul class='ms-4 list-disc text-muted-foreground'>
-            <li>
-              Focusing on robotics systems and instrumentation
-            </li>
-            <li>
-              Studying control systems, embedded programming, and electronics design
-            </li>
-          </ul>
-        </Card>
+        {
+          educations.map((education) => (
+            <Card
+              as={education.data.href ? 'a' : 'div'}
+              heading={education.data.degree}
+              subheading={education.data.institution}
+              date={education.data.date}
+              href={education.data.href}
+            >
+              <MarkdownBody entry={education} class='ms-4 list-disc' />
+            </Card>
+          ))
+        }
       </Section>
 
       <Section title='Projects'>
         <div class='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-          <ProjectCard
-            href='https://github.com/Lexciese/alfarobi_ws-altair-docker'
-            heading='Alfarobi Workspace Docker'
-            subheading='Docker environment for humanoid robot development'
-            imagePath='/src/assets/projects/alex-tyson-2BAXJ7ha74s-unsplash.jpg'
-          />
+          {
+            featuredProjects.map((project) => (
+              <ProjectCard
+                href={project.data.links[0].href}
+                heading={project.data.name}
+                subheading={project.data.description}
+                imagePath={project.data.image}
+              />
+            ))
+          }
           <ProjectCard
             href='/projects'
             heading='More projects'
             subheading='Check out more of my robotics and software projects'
-            imagePath='/src/assets/projects/wen-qiao-g_w8I64FiO0-unsplash.jpg'
+            imagePath='wen-qiao-g_w8I64FiO0-unsplash.jpg'
           />
         </div>
       </Section>
 
       <Section title='Skills'>
-        <SkillLayout title='Languages' skills={languages} />
-        <SkillLayout title='Engineering' skills={backend} />
+        {
+          skills.map((group) => (
+            <SkillLayout title={group.title} skills={group.skills} />
+          ))
+        }
       </Section>
     </div>
     <Quote class='mt-12' />

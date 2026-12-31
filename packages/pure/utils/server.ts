@@ -1,24 +1,27 @@
-import { getCollection, type CollectionEntry, type CollectionKey } from 'astro:content'
+import { getCollection, type CollectionEntry } from 'astro:content'
 
-type Collections = CollectionEntry<CollectionKey>[]
+type PostCollectionKey = 'blog' | 'docs'
+type Collections = CollectionEntry<PostCollectionKey>[]
 
 export const prod = import.meta.env.PROD
 
 /** Note: this function filters out draft posts based on the environment */
-export async function getBlogCollection(contentType: CollectionKey = 'blog') {
-  return await getCollection(contentType, ({ data }: CollectionEntry<typeof contentType>) => {
+export async function getBlogCollection<T extends PostCollectionKey = 'blog'>(
+  contentType: T = 'blog' as T
+): Promise<CollectionEntry<T>[]> {
+  return await getCollection(contentType, ({ data }: CollectionEntry<T>) => {
     // Not in production & draft is not false
     return prod ? !data.draft : true
   })
 }
 
-function getYearFromCollection<T extends CollectionKey>(
+function getYearFromCollection<T extends PostCollectionKey>(
   collection: CollectionEntry<T>
 ): number | undefined {
   const dateStr = collection.data.updatedDate ?? collection.data.publishDate
   return dateStr ? new Date(dateStr).getFullYear() : undefined
 }
-export function groupCollectionsByYear<T extends CollectionKey>(
+export function groupCollectionsByYear<T extends PostCollectionKey>(
   collections: Collections
 ): [number, CollectionEntry<T>[]][] {
   const collectionsByYear = collections.reduce((acc, collection) => {
@@ -37,7 +40,9 @@ export function groupCollectionsByYear<T extends CollectionKey>(
   ).sort((a, b) => b[0] - a[0])
 }
 
-export function sortMDByDate(collections: Collections): Collections {
+export function sortMDByDate<T extends PostCollectionKey>(
+  collections: CollectionEntry<T>[]
+): CollectionEntry<T>[] {
   return collections.sort((a, b) => {
     const aDate = new Date(a.data.updatedDate ?? a.data.publishDate ?? 0).valueOf()
     const bDate = new Date(b.data.updatedDate ?? b.data.publishDate ?? 0).valueOf()

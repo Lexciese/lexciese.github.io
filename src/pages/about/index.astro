@@ -1,16 +1,12 @@
 ---
-import { Image } from 'astro:assets'
+import { getCollection } from 'astro:content'
 import { Comment } from 'astro-pure/advanced'
-import { Button, Collapse, Spoiler, Timeline } from 'astro-pure/user'
+import { Button, Card, Spoiler, Timeline } from 'astro-pure/user'
 import PageLayout from '@/layouts/CommonPage.astro'
+import MarkdownBody from '@/components/MarkdownBody.astro'
 import Substats from '@/components/about/Substats.astro'
 import ToolSection from '@/components/about/ToolSection.astro'
-
-import avatar from '@/assets/avatar.png'
-import github from '@/assets/icons/social/github.svg'
-import instagram from '@/assets/icons/social/instagram.svg'
-import linkedin from '@/assets/icons/social/linkedin.svg'
-
+import skills from '@/data/skills.json'
 
 const headings = [
   { depth: 2, slug: 'education', text: 'Education' },
@@ -20,6 +16,13 @@ const headings = [
   { depth: 2, slug: 'social-networks', text: 'Social Networks' },
   { depth: 2, slug: 'about-website', text: 'About Website' }
 ]
+
+const educations = (await getCollection('education')).sort(
+  (a, b) => a.data.order - b.data.order
+)
+const experiences = (await getCollection('experience')).sort(
+  (a, b) => a.data.order - b.data.order
+)
 ---
 
 <PageLayout title='About' {headings} info='/about'>
@@ -32,30 +35,48 @@ const headings = [
 
   {/* education */}
   <h2 id='education'>Education</h2>
-  <p>Currently pursuing my degree in Electronics and Instrumentation at Universitas Gadjah Mada.</p>
-  <ul>
-    <li>Focus on robotics systems, embedded programming, and control systems</li>
-    <li>Hands-on experience with various electronic instruments and design tools</li>
-    <li>Research interests include motion control algorithms and robot kinematics</li>
-  </ul>
+  <div class='flex flex-col gap-y-3'>
+    {
+      educations.map((education) => (
+        <Card
+          as={education.data.href ? 'a' : 'div'}
+          heading={education.data.degree}
+          subheading={education.data.institution}
+          date={education.data.date}
+          href={education.data.href}
+        >
+          <MarkdownBody entry={education} class='ms-4 list-disc' />
+        </Card>
+      ))
+    }
+  </div>
 
   {/* experience */}
   <h2 id='experience'>Experience</h2>
-  <p>Professional experiences that have shaped my career:</p>
-  <ul>
-    <li>Humanoid Motion Programmer at Altair Gadjah Mada Robotic Team</li>
-    <li>Experience with ROS2 frameworks and C++ for robot programming</li>
-    <li>Development of motion control systems for humanoid robots</li>
-    <li>Implementation of kinematics and control algorithms for robot movement</li>
-  </ul>
+  <div class='flex flex-col gap-y-3'>
+    {
+      experiences.map((experience) => (
+        <Card
+          heading={experience.data.role}
+          subheading={experience.data.organization}
+          date={experience.data.date}
+        >
+          <MarkdownBody entry={experience} class='ms-4 list-disc' />
+        </Card>
+      ))
+    }
+  </div>
 
   {/* skills */}
   <h2 id='skills'>Skills & Interests</h2>
   <ul>
-    <li>Programming Languages: C++, Python, JavaScript</li>
-    <li>Robotics: Humanoid, ROS2, Raspberrypi 5, Arduino, motion control, kinematics</li>
-    <li>Software: Autodesk Fusion, Blender, Arduino IDE</li>
-    <li>Interests: Robotics competitions, automation, IoT, embedded systems</li>
+    {
+      skills.map((group) => (
+        <li>
+          <strong>{group.title}:</strong> {group.skills.join(', ')}
+        </li>
+      ))
+    }
   </ul>
 
   {/* tools */}
@@ -141,7 +162,7 @@ const headings = [
   </p>
   <ul>
     <li>
-      Framework & Theme: <a href='https://astro.build/' target='_blank'>Astro</a> + <a
+      Framework &amp; Theme: <a href='https://astro.build/' target='_blank'>Astro</a> + <a
         href='https://github.com/cworld1/astro-theme-pure'
         target='_blank'>Astro Theme Pure</a
       >
