@@ -1,0 +1,385 @@
+---
+import type { ImageMetadata } from 'astro'
+import { Image } from 'astro:assets'
+
+import { cn } from 'astro-pure/utils'
+
+import type { ResolvedGalleryItem } from '@/utils/project-gallery'
+import { youtubeThumbnail } from '@/utils/project-gallery'
+
+interface Props {
+  title: string
+  items: ResolvedGalleryItem[]
+  coverIndex?: number
+  class?: string
+}
+
+const { title, items, coverIndex = 0, class: className } = Astro.props
+
+const images = import.meta.glob<ImageMetadata>(
+  '/src/assets/projects/*.{jpeg,jpg,png,gif,webp}',
+  { eager: true, import: 'default' }
+)
+
+const resolvedItems = items.map((item) => {
+  if (item.type !== 'image') return item
+  const imageKey = `/src/assets/projects/${item.src}`
+  if (!images[imageKey]) {
+    throw new Error(
+      `"${imageKey}" does not exist in glob: "src/assets/projects/*.{jpeg,jpg,png,gif,webp}"`
+    )
+  }
+  return { ...item, image: images[imageKey] }
+})
+
+const cover = resolvedItems[coverIndex] ?? resolvedItems[0]
+const photoCount = items.filter((item) => item.type === 'image').length
+const videoCount = items.filter((item) => item.type === 'youtube').length
+const badgeParts = [
+  photoCount > 0 ? `${photoCount} photo${photoCount === 1 ? '' : 's'}` : null,
+  videoCount > 0 ? `${videoCount} video${videoCount === 1 ? '' : 's'}` : null
+].filter(Boolean)
+const hasCaptions = items.some((item) => Boolean(item.caption))
+const showFooter = items.length > 1 || hasCaptions
+---
+
+{
+  cover && (
+    <div
+      class={cn('project-gallery relative w-full', className)}
+      data-project-gallery
+      data-chat-ignore
+    >
+      <button
+        type='button'
+        class='group relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden rounded-t-[inherit] bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'
+        data-gallery-open
+        aria-label={`Open gallery for ${title}`}
+        aria-haspopup='dialog'
+      >
+        {cover.type === 'image' ? (
+          <Image
+            src={cover.image}
+            alt={cover.alt ?? title}
+            class='h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]'
+            widths={[480, 800, 1200]}
+            sizes='(min-width: 1024px) 34rem, (min-width: 640px) 45vw, 92vw'
+            loading='lazy'
+          />
+        ) : (
+          <img
+            src={youtubeThumbnail(cover.videoId)}
+            alt={cover.caption ?? title}
+            class='h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]'
+            loading='lazy'
+          />
+        )}
+
+        <span class='pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/10' />
+
+        {
+          cover.type === 'youtube' && (
+            <span class='pointer-events-none absolute left-1/2 top-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white shadow-lg backdrop-blur-sm transition-transform duration-300 group-hover:scale-110'>
+              <svg viewBox='0 0 24 24' class='ms-0.5 size-7' aria-hidden='true'>
+                <path fill='currentColor' d='M8 5.5v13l11-6.5z' />
+              </svg>
+            </span>
+          )
+        }
+
+        {badgeParts.length > 0 && (
+          <span class='pointer-events-none absolute bottom-2.5 end-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[0.7rem] font-medium text-white backdrop-blur-sm'>
+            {badgeParts.join(' · ')}
+          </span>
+        )}
+      </button>
+
+      <dialog
+        class='project-gallery-dialog'
+        data-gallery-dialog
+        data-title={title}
+        aria-label={`${title} gallery`}
+      >
+        <div class='flex max-h-[92vh] flex-col overflow-hidden bg-background text-foreground'>
+          <div class='flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3 sm:px-5'>
+            <div class='min-w-0'>
+              <h2 class='truncate text-base font-medium sm:text-lg'>{title}</h2>
+              <p class='text-xs text-muted-foreground' data-gallery-counter />
+            </div>
+            <button
+              type='button'
+              class='inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+              data-gallery-close
+              aria-label='Close gallery'
+            >
+              <svg viewBox='0 0 24 24' class='size-5' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'>
+                <path d='M6 6l12 12M18 6L6 18' />
+              </svg>
+            </button>
+          </div>
+
+          <div class='relative flex aspect-video max-h-[60vh] w-full shrink-0 items-center justify-center bg-black'>
+            <button
+              type='button'
+              class={cn(
+                'absolute start-2 z-10 inline-flex size-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:start-3',
+                items.length <= 1 && 'hidden'
+              )}
+              data-gallery-prev
+              aria-label='Previous media'
+            >
+              <svg viewBox='0 0 24 24' class='size-6' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                <path d='m15 18-6-6 6-6' />
+              </svg>
+            </button>
+
+            <div class='flex h-full w-full items-center justify-center p-1 sm:p-2' data-gallery-stage />
+
+            <button
+              type='button'
+              class={cn(
+                'absolute end-2 z-10 inline-flex size-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:end-3',
+                items.length <= 1 && 'hidden'
+              )}
+              data-gallery-next
+              aria-label='Next media'
+            >
+              <svg viewBox='0 0 24 24' class='size-6' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                <path d='m9 18 6-6-6-6' />
+              </svg>
+            </button>
+          </div>
+
+          <div
+            class={cn(
+              'shrink-0 border-t px-4 py-3 sm:px-5',
+              !showFooter && 'hidden'
+            )}
+            data-gallery-footer
+          >
+            <p class='mb-2 hidden text-sm text-muted-foreground' data-gallery-caption hidden />
+            <div class='flex gap-2 overflow-x-auto pb-1' data-gallery-thumbs>
+              {resolvedItems.map((item, index) => (
+                <button
+                  type='button'
+                  class='relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 border-transparent opacity-65 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[active=true]:border-primary data-[active=true]:opacity-100'
+                  data-gallery-thumb
+                  data-index={index}
+                  data-type={item.type}
+                  data-src={
+                    item.type === 'image'
+                      ? item.image.src
+                      : youtubeThumbnail(item.videoId)
+                  }
+                  data-video-id={item.type === 'youtube' ? item.videoId : undefined}
+                  data-alt={
+                    item.type === 'image' ? (item.alt ?? title) : (item.caption ?? title)
+                  }
+                  data-caption={item.caption}
+                  aria-label={`Show ${item.type === 'image' ? 'photo' : 'video'} ${index + 1} of ${resolvedItems.length}`}
+                >
+                  {item.type === 'image' ? (
+                    <Image
+                      src={item.image}
+                      alt=''
+                      width={160}
+                      height={112}
+                      class='h-full w-full object-cover'
+                      loading='lazy'
+                    />
+                  ) : (
+                    <img
+                      src={youtubeThumbnail(item.videoId)}
+                      alt=''
+                      class='h-full w-full object-cover'
+                      loading='lazy'
+                    />
+                  )}
+                  {item.type === 'youtube' && (
+                    <span class='pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20'>
+                      <span class='flex size-6 items-center justify-center rounded-full bg-black/70 text-white'>
+                        <svg viewBox='0 0 24 24' class='ms-0.5 size-3.5' aria-hidden='true'>
+                          <path fill='currentColor' d='M8 5.5v13l11-6.5z' />
+                        </svg>
+                      </span>
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </dialog>
+    </div>
+  )
+}
+
+<style>
+  .project-gallery-dialog {
+    width: min(92vw, 68rem);
+    max-width: none;
+    max-height: 92vh;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid hsl(var(--border));
+    border-radius: 1rem;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    box-shadow: 0 24px 70px hsl(0 0% 0% / 0.35);
+  }
+
+  .project-gallery-dialog::backdrop {
+    background: hsl(0 0% 0% / 0.78);
+    backdrop-filter: blur(4px);
+  }
+
+  .project-gallery-dialog[open] {
+    animation: project-gallery-in 180ms ease-out;
+  }
+
+  @keyframes project-gallery-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  :global(.project-gallery-img) {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 0.35rem;
+  }
+
+  :global(.project-gallery-iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0.35rem;
+  }
+</style>
+
+<script>
+  const initProjectGallery = (root: HTMLElement) => {
+    if (root.dataset.galleryReady === 'true') return
+    root.dataset.galleryReady = 'true'
+
+    const dialog = root.querySelector<HTMLDialogElement>('[data-gallery-dialog]')
+    const trigger = root.querySelector<HTMLButtonElement>('[data-gallery-open]')
+    if (!dialog || !trigger) return
+
+    const stage = dialog.querySelector<HTMLElement>('[data-gallery-stage]')
+    const counter = dialog.querySelector<HTMLElement>('[data-gallery-counter]')
+    const caption = dialog.querySelector<HTMLElement>('[data-gallery-caption]')
+    const closeButton = dialog.querySelector<HTMLButtonElement>('[data-gallery-close]')
+    const prevButton = dialog.querySelector<HTMLButtonElement>('[data-gallery-prev]')
+    const nextButton = dialog.querySelector<HTMLButtonElement>('[data-gallery-next]')
+    const thumbs = Array.from(
+      dialog.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')
+    )
+
+    if (!stage || thumbs.length === 0) return
+
+    const projectTitle = dialog.dataset.title ?? 'Project'
+    let currentIndex = 0
+
+    const show = (index: number) => {
+      currentIndex = (index + thumbs.length) % thumbs.length
+      const thumb = thumbs[currentIndex]
+
+      stage.replaceChildren()
+
+      if (thumb.dataset.type === 'youtube') {
+        const iframe = document.createElement('iframe')
+        iframe.src = `https://www.youtube-nocookie.com/embed/${thumb.dataset.videoId}?autoplay=1&rel=0`
+        iframe.title = thumb.dataset.caption || `${projectTitle} video`
+        iframe.allow =
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+        iframe.allowFullscreen = true
+        iframe.className = 'project-gallery-iframe'
+        stage.appendChild(iframe)
+      } else {
+        const image = document.createElement('img')
+        image.src = thumb.dataset.src ?? ''
+        image.alt = thumb.dataset.alt ?? projectTitle
+        image.className = 'project-gallery-img'
+        stage.appendChild(image)
+      }
+
+      if (counter) {
+        counter.textContent = `${currentIndex + 1} / ${thumbs.length}`
+      }
+
+      if (caption) {
+        const text = thumb.dataset.caption ?? ''
+        caption.textContent = text
+        caption.hidden = !text
+      }
+
+      thumbs.forEach((item, itemIndex) => {
+        item.dataset.active = itemIndex === currentIndex ? 'true' : 'false'
+      })
+    }
+
+    const openGallery = () => {
+      show(0)
+      if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal()
+      } else {
+        dialog.setAttribute('open', '')
+      }
+      closeButton?.focus()
+    }
+
+    const closeGallery = () => {
+      if (typeof dialog.close === 'function') {
+        if (dialog.open) dialog.close()
+      } else {
+        dialog.removeAttribute('open')
+        stage.replaceChildren()
+      }
+    }
+
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      openGallery()
+    })
+
+    closeButton?.addEventListener('click', closeGallery)
+
+    prevButton?.addEventListener('click', () => show(currentIndex - 1))
+    nextButton?.addEventListener('click', () => show(currentIndex + 1))
+
+    thumbs.forEach((thumb, index) => {
+      thumb.addEventListener('click', () => show(index))
+    })
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeGallery()
+    })
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        show(currentIndex - 1)
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        show(currentIndex + 1)
+      }
+    })
+
+    dialog.addEventListener('close', () => {
+      stage.replaceChildren()
+    })
+  }
+
+  document
+    .querySelectorAll<HTMLElement>('[data-project-gallery]')
+    .forEach(initProjectGallery)
+</script>

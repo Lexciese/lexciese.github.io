@@ -143,6 +143,8 @@ const educations = (await getCollection('education')).sort(
                 heading={project.data.name}
                 subheading={project.data.description}
                 imagePath={project.data.image}
+                gallery={project.data.gallery}
+                links={project.data.links}
               />
             ))
           }

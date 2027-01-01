@@ -134,11 +134,11 @@ collections:
         label: Description
         widget: text
       - name: image
-        label: Image
+        label: Cover image
         widget: image
         required: false
-        accept: '.jpg,.jpeg,.png,.gif'
-        hint: Stored as a filename in src/assets/projects. JPG, PNG, or GIF only.
+        accept: '.jpg,.jpeg,.png,.gif,.webp'
+        hint: Stored as a filename in src/assets/projects. JPG, PNG, GIF, or WEBP.
         # The site resolves image as a bare filename in src/assets/projects, so upload
         # there but save only the filename in frontmatter (empty public_folder).
         media_folder: /src/assets/projects
@@ -148,6 +148,57 @@ collections:
             config:
               folders:
                 - field
+      - name: gallery
+        label: Gallery
+        label_singular: Gallery item
+        widget: list
+        required: false
+        default: []
+        collapsed: true
+        summary: '{{fields.caption}}'
+        hint: Add photos or YouTube videos. The order here is the order shown in the card and lightbox.
+        typeKey: type
+        types:
+          - name: image
+            label: Photo
+            widget: object
+            summary: '{{fields.caption}}'
+            fields:
+              - name: src
+                label: Photo
+                widget: image
+                required: true
+                accept: '.jpg,.jpeg,.png,.gif,.webp'
+                hint: Stored as a filename in src/assets/projects.
+                media_folder: /src/assets/projects
+                public_folder: ''
+                media_libraries:
+                  default:
+                    config:
+                      folders:
+                        - field
+              - name: alt
+                label: Alt text
+                widget: string
+                required: false
+              - name: caption
+                label: Caption
+                widget: string
+                required: false
+          - name: youtube
+            label: YouTube video
+            widget: object
+            summary: '{{fields.caption}}'
+            fields:
+              - name: src
+                label: YouTube URL
+                widget: string
+                required: true
+                hint: Full YouTube URL, including https:// (watch, youtu.be, shorts, or live).
+              - name: caption
+                label: Caption
+                widget: string
+                required: false
       - name: links
         label: Links
         label_singular: Link

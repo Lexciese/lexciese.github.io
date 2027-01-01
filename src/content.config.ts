@@ -58,12 +58,20 @@ const linkSchema = z.object({
   href: z.string().url()
 })
 
+const galleryItemSchema = z.object({
+  type: z.enum(['image', 'youtube']),
+  src: z.string(),
+  alt: z.string().optional(),
+  caption: z.string().optional()
+})
+
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
   schema: z.object({
     name: z.string(),
     description: z.string(),
     image: z.string().optional(),
+    gallery: z.array(galleryItemSchema).default([]),
     links: z.array(linkSchema).min(1),
     featured: z.boolean().default(false),
     order: z.number().default(0),
