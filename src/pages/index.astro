@@ -135,7 +135,12 @@ const educations = (await getCollection('education')).sort(
       </Section>
 
       <Section title='Projects'>
-        <div class='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+        <div
+          class:list={[
+            'grid grid-cols-1 gap-3',
+            featuredProjects.length > 1 && 'sm:grid-cols-2'
+          ]}
+        >
           {
             featuredProjects.map((project) => (
               <ProjectCard
@@ -148,13 +153,8 @@ const educations = (await getCollection('education')).sort(
               />
             ))
           }
-          <ProjectCard
-            href='/projects'
-            heading='More projects'
-            subheading='Check out more of my robotics and software projects'
-            imagePath='wen-qiao-g_w8I64FiO0-unsplash.jpg'
-          />
         </div>
+        <Button title='More projects' class='w-fit self-end' href='/projects' style='ahead' />
       </Section>
 
       <Section title='Skills'>
