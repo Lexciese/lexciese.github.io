@@ -1,13 +1,13 @@
 ---
 import { Image } from 'astro:assets'
-import { getCollection } from 'astro:content'
+import { getCollection, type CollectionEntry } from 'astro:content'
 
-import { PostPreview } from 'astro-pure/components/pages'
 import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
 import { Button, Card, Icon, Label } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import ChatWidget from '@/components/chat/ChatWidget.astro'
 import MarkdownBody from '@/components/MarkdownBody.astro'
+import PostCarousel from '@/components/home/PostCarousel.astro'
 import ProjectCard from '@/components/home/ProjectCard.astro'
 import Section from '@/components/home/Section.astro'
 import SkillLayout from '@/components/home/SkillLayout.astro'
@@ -89,16 +89,33 @@ const educations = (await getCollection('education')).sort(
         <p class='text-muted-foreground'>{about.summary}</p>
         <Button title='More about me' class='w-fit self-end' href='/about' style='ahead' />
       </Section>
+      <Section title='Projects'>
+        <div
+          class:list={[
+            'grid grid-cols-1 gap-3',
+            featuredProjects.length > 1 && 'sm:grid-cols-2'
+          ]}
+        >
+          {
+            featuredProjects.map((project) => (
+              <ProjectCard
+                href={project.data.links[0].href}
+                heading={project.data.name}
+                subheading={project.data.description}
+                imagePath={project.data.image}
+                gallery={project.data.gallery}
+                links={project.data.links}
+              />
+            ))
+          }
+        </div>
+        <Button title='More projects' class='w-fit self-end' href='/projects' style='ahead' />
+      </Section>
+
       {
         allPostsByDate.length > 0 && (
           <Section title='Posts'>
-            <ul class='flex flex-col gap-y-1.5 sm:gap-y-2'>
-              {allPostsByDate.map((p) => (
-                <li class='flex flex-col gap-x-2 sm:flex-row'>
-                  <PostPreview post={p} />
-                </li>
-              ))}
-            </ul>
+            <PostCarousel posts={allPostsByDate as CollectionEntry<'blog'>[]} />
             <Button title='More posts' class='w-fit self-end' href='/blog' style='ahead' />
           </Section>
         )
@@ -132,29 +149,6 @@ const educations = (await getCollection('education')).sort(
             </Card>
           ))
         }
-      </Section>
-
-      <Section title='Projects'>
-        <div
-          class:list={[
-            'grid grid-cols-1 gap-3',
-            featuredProjects.length > 1 && 'sm:grid-cols-2'
-          ]}
-        >
-          {
-            featuredProjects.map((project) => (
-              <ProjectCard
-                href={project.data.links[0].href}
-                heading={project.data.name}
-                subheading={project.data.description}
-                imagePath={project.data.image}
-                gallery={project.data.gallery}
-                links={project.data.links}
-              />
-            ))
-          }
-        </div>
-        <Button title='More projects' class='w-fit self-end' href='/projects' style='ahead' />
       </Section>
 
       <Section title='Skills'>
