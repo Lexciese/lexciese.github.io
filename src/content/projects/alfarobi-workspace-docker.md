@@ -5,7 +5,7 @@ image: ''
 links:
   - type: github
     href: https://github.com/Lexciese/alfarobi_ws-altair-docker
-featured: true
+featured: false
 order: 1
 kind: project
 ---
